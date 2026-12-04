@@ -1,3 +1,4 @@
+import type { ApiPropertyOptions as ApiPropertyOptionsSwagger } from '@nestjs/swagger';
 import { IsDefined, IsOptional } from 'class-validator';
 
 import type { ApiPropertyOptions, MessageOption, NumberMessageOption } from './types';
@@ -25,4 +26,17 @@ export function getOptionalDecorator(options: ApiPropertyOptions): PropertyDecor
   }
 
   return [IsDefined({ each: options.isArray })];
+}
+
+export function getSwaggerOptions(options: ApiPropertyOptions): ApiPropertyOptionsSwagger {
+  if (options.type !== 'string') return options as ApiPropertyOptionsSwagger;
+
+  const { isEmail, matches, ...schema } = options;
+  if (isEmail) schema.format ??= 'email';
+
+  const regex = matches instanceof RegExp ? matches : matches?.pattern;
+  // OpenAPI patterns cannot carry JavaScript RegExp flags.
+  if (regex && !regex.flags) schema.pattern ??= regex.source;
+
+  return schema as ApiPropertyOptionsSwagger;
 }

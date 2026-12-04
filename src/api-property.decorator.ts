@@ -1,8 +1,5 @@
 import { applyDecorators } from '@nestjs/common';
-import {
-  ApiProperty as SwaggerApiProperty,
-  type ApiPropertyOptions as ApiPropertyOptionsSwagger,
-} from '@nestjs/swagger';
+import { ApiProperty as SwaggerApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -30,12 +27,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { getMessage, getNumberOption, getOptionalDecorator } from './helpers';
+import { getMessage, getNumberOption, getOptionalDecorator, getSwaggerOptions } from './helpers';
 import type { ApiPropertyOptions, EnumOptions } from './types';
 
 function ApiProperty(options: ApiPropertyOptions): PropertyDecorator {
   const decorators: PropertyDecorator[] = [
-    SwaggerApiProperty(options as ApiPropertyOptionsSwagger),
+    SwaggerApiProperty(getSwaggerOptions(options)),
     Expose(),
     ...getOptionalDecorator(options),
   ];
